@@ -392,18 +392,19 @@ summary{font-size:1em}
 
 .hero picture.people img{left:auto;width:78%;object-position:50% 38%}
 .hero picture.people:after{background:linear-gradient(0deg,#06182be0,transparent 31%)}
-.views{position:absolute;right:5.3%;bottom:4.1vw;display:flex;gap:1.5em;color:white;font-size:clamp(14px,1.07vw,20px)}
-.views button{border-bottom:2px solid #ffffff55;padding:.6em 0;color:#e1e6ea;text-shadow:0 1px 5px #001124}
-.views button[aria-pressed=true],.views button:hover{border-color:#fff;color:white}
-.views button[aria-pressed=true]{font-weight:700}
-.views{align-items:center}
-.views .playback{display:grid;place-items:center;width:2.45em;height:2.45em;border:1px solid #ffffff99;border-radius:50%;background:#04182e55;padding:0}
-.playback:before{content:"";width:.35em;height:.82em;border-inline:.18em solid white;box-sizing:content-box}
-.paused .playback:before{width:0;height:0;border:solid transparent;border-width:.45em 0 .45em .7em;border-left-color:white;margin-left:.15em}
-.views [data-action=scene]{position:relative}
+.views{position:absolute;right:5.3%;bottom:calc(4.1vw - 7px);display:flex;align-items:center;isolation:isolate;color:white}
+.views:before{content:"";position:absolute;inset:7px 0;z-index:-1;border-radius:999px;background:#071a2cbe}
+.views button{display:grid;place-items:center;width:44px;height:44px;border-radius:999px}
+.views button:focus-visible{outline:2px solid white;outline-offset:-5px}
+.views button:hover{background:#ffffff22}
+.views [data-action=scene]:after{content:"";width:6px;height:6px;border-radius:999px;background:#ffffffa6}
+.views [data-action=scene][aria-pressed=true]:after{width:16px;background:white}
+.views .playback:before{content:"";width:4px;height:10px;border-inline:2px solid white;box-sizing:content-box}
+.paused .playback:before{width:0;height:0;border:solid transparent;border-width:5px 0 5px 8px;border-left-color:white;margin-left:2px}
 .hero{--scene-duration:4.5s;--scene-zoom:1.12}
 @keyframes drift{from{transform:scale(1)}to{transform:scale(var(--scene-zoom))}}
-@keyframes elapsed{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* An invisible clock shares the pause state with the image motion. */
+@keyframes scene-timer{from,to{opacity:1}}
 @media(prefers-reduced-motion:no-preference){
  .hero picture{overflow:hidden;transition:transform .72s cubic-bezier(.4,0,.2,1)}
  .hero picture.campus{opacity:1;transform:translateX(100%)}
@@ -412,13 +413,11 @@ summary{font-size:1em}
  .hero picture img{animation:drift var(--scene-duration) cubic-bezier(.25,.15,.4,1) infinite alternate}
  .hero picture.people img{transform-origin:60% 38%}
  .hero picture.campus img{animation-direction:alternate-reverse;transform-origin:55% 42%}
- .hero .views [aria-pressed=true]{border-color:#ffffff55}
- .views [aria-pressed=true]:after{content:"";position:absolute;inset:auto 0 -2px;height:2px;background:white;transform-origin:left;animation:elapsed var(--scene-duration) linear forwards}
+ .views [aria-pressed=true]:after{animation:scene-timer var(--scene-duration) linear}
  .hero:is(.paused,.idle) picture img,.hero:is(.paused,.idle) .views [aria-pressed=true]:after{animation-play-state:paused}
- .hero.paused .views [aria-pressed=true]{border-color:white}
 }
 @media(prefers-reduced-motion:reduce){.views .playback{display:none}}
-@media(max-width:740px){.hero{--scene-zoom:1.085}.views{gap:1em}.views .playback{width:36px;height:36px}}
+@media(max-width:740px){.hero{--scene-zoom:1.085}}
 
 @media(min-width:741px){
  .hero:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,#0a2134f5 3%,#0a2134c9 25%,#0a213455 39%,transparent 55%)}
@@ -426,7 +425,7 @@ summary{font-size:1em}
 @media(max-width:740px){
  .hero picture.people img{width:100%;height:59%;object-position:center 33%}
  .hero picture.people:after{background:linear-gradient(#0a2134 41%,#0a21349c 47%,transparent 56%,transparent 71%,#06182bf5 94%)}
- .views{bottom:9vw;font-size:13px;right:6%}
+ .views{bottom:calc(9vw - 7px);right:6%}
 }
 </style>
 </head>
@@ -522,7 +521,7 @@ function setScene(index){
  scenes.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
 }
 $('.views').addEventListener('animationend',event=>{
- if(event.animationName==='elapsed' && event.target.getAttribute('aria-pressed')==='true'){
+ if(event.animationName==='scene-timer' && event.target.getAttribute('aria-pressed')==='true'){
   setScene(1-Number(event.target.dataset.index));
  }
 });
@@ -547,8 +546,8 @@ function render(){
  $('.first').textContent=t('留学','Study in ');
  $('.word').textContent=t('中国','China');
  $('.views').setAttribute('aria-label',t('切换首页照片','Choose a homepage photo'));
- scenes[0].textContent=t('01　校园同行','01　On campus');
- scenes[1].textContent=t('02　武汉大学','02　Wuhan University');
+ scenes[0].setAttribute('aria-label',t('显示校园人物照片','Show students on campus'));
+ scenes[1].setAttribute('aria-label',t('显示武汉大学全景','Show Wuhan University panorama'));
  $('#intro').innerHTML=t('比较课程、学费与奖学金，<br>找到适合你的来华留学项目。','Compare programs, tuition and<br>scholarships for your studies in China.');
  $('#explore').innerHTML=t('探索留学项目','Explore programs')+icon('next');
  form.setAttribute('aria-label',t('项目筛选','Program finder'));
